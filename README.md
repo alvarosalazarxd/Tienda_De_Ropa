@@ -80,9 +80,22 @@ Abre `http://localhost:5173`. Para apuntar a un backend remoto (AWS EC2 / Azure)
 
 ---
 
-## Pruebas Automatizadas y Postman
+## Pruebas Automatizadas, Cobertura y Postman
 
-### Pruebas Unitarias e Integración (JUnit 5 + H2)
+### Pruebas Unitarias Frontend (Vitest + React Testing Library + Coverage)
+Incluye **20 pruebas unitarias** con mocks y reporte de cobertura V8 (Sprints 9 y 10 / EP2):
+
+```bash
+cd tienda_ropa_react
+npm install
+npm test                # Ejecuta las 20 pruebas unitarias
+npm run test:coverage   # Genera reporte de cobertura en coverage/index.html
+```
+
+- Documentación y matriz de trazabilidad: [`docs/Reporte_Pruebas_y_Cobertura.md`](docs/Reporte_Pruebas_y_Cobertura.md)
+- Guía de presentación oral alineada a la rúbrica: [`docs/Guia_Presentacion_Examen_Transversal.md`](docs/Guia_Presentacion_Examen_Transversal.md)
+
+### Pruebas Unitarias e Integración Backend (JUnit 5 + H2)
 ```bash
 cd Tienda_De_Ropa-ms-alvaro/ms-alvaro
 (cd usuario && ./mvnw test)

@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Link, Route, Routes, useLocation } from 'react-router';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
@@ -13,11 +14,39 @@ import FavoritosPage from './pages/FavoritosPage';
 import MisComprasPage from './pages/MisComprasPage';
 import AdminPage from './pages/AdminPage';
 import ProtectedRoutes from './utils/ProtectedRoutes';
+import { obtenerAuthToken } from './services/api.config';
+import UsuarioService, {
+  guardarSesionUsuario
+} from './services/usuario.service';
 
 const App = () => {
   const location = useLocation();
   // En el panel admin ocultamos el navbar y footer publicos igual que en el proyecto original
   const esRutaAdmin = location.pathname.startsWith('/admin');
+
+  // Revalidación silenciosa del JWT al recargar la aplicación (persistencia segura de sesión)
+  useEffect(() => {
+    const token = obtenerAuthToken();
+    if (!token) return;
+    let cancelado = false;
+
+    const sincronizarSesion = async () => {
+      try {
+        const respuesta = await UsuarioService.verificarToken(false);
+        if (!cancelado && respuesta.valid && respuesta.usuario) {
+          guardarSesionUsuario(respuesta.usuario, token);
+        }
+      } catch {
+        // Si el token expiró (401), el interceptor Axios limpia la sesión automáticamente.
+        // Si el backend no responde temporalmente, conservamos el estado sin interrumpir la vista.
+      }
+    };
+
+    void sincronizarSesion();
+    return () => {
+      cancelado = true;
+    };
+  }, []);
 
   return (
     <div className="d-flex flex-column min-vh-100">

@@ -1,6 +1,7 @@
 # Ignorar dependencias pesadas de React y compilados de Java
 **/node_modules/
 **/dist/
+**/coverage/
 **/target/
 
 # Ignorar archivos comprimidos .zip y el ejemplo de mascotas del profesor
