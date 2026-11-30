@@ -1,0 +1,13 @@
+{
+  "java.compile.nullAnalysis.mode": "automatic",
+  "java.server.launchMode": "Standard",
+  "java.import.maven.enabled": true,
+  "vitest.rootConfig": "tienda_ropa_react/vitest.config.ts",
+  "editor.formatOnSave": false,
+  "search.exclude": {
+    "**/node_modules": true,
+    "**/target": true,
+    "**/dist": true,
+    "**/coverage": true
+  }
+}

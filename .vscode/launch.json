@@ -1,0 +1,63 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "java",
+      "name": "API Gateway (8080)",
+      "request": "launch",
+      "cwd": "${workspaceFolder}/Tienda_De_Ropa-ms-alvaro/ms-alvaro/gateway",
+      "mainClass": "ms_gateway.gateway.GatewayApplication",
+      "projectName": "gateway",
+      "vmArgs": "-Xms48m -Xmx128m -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -Dspring.jmx.enabled=false"
+    },
+    {
+      "type": "java",
+      "name": "ms-usuario + JWT (8081)",
+      "request": "launch",
+      "cwd": "${workspaceFolder}/Tienda_De_Ropa-ms-alvaro/ms-alvaro/usuario",
+      "mainClass": "ms_usuario.usuario.UsuarioApplication",
+      "projectName": "usuario",
+      "vmArgs": "-Xms48m -Xmx128m -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -Dspring.jmx.enabled=false"
+    },
+    {
+      "type": "java",
+      "name": "ms-pedido (8083)",
+      "request": "launch",
+      "cwd": "${workspaceFolder}/Tienda_De_Ropa-ms-alvaro/ms-alvaro/pedido/pedido",
+      "mainClass": "ms_pedido.pedido.PedidoApplication",
+      "projectName": "pedido",
+      "vmArgs": "-Xms48m -Xmx128m -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -Dspring.jmx.enabled=false"
+    },
+    {
+      "type": "java",
+      "name": "ms-carrito (8084)",
+      "request": "launch",
+      "cwd": "${workspaceFolder}/Tienda_De_Ropa-ms-alvaro/ms-alvaro/carrito/carrito",
+      "mainClass": "ms_carrito.carrito.CarritoApplication",
+      "projectName": "carrito",
+      "vmArgs": "-Xms48m -Xmx128m -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -Dspring.jmx.enabled=false"
+    },
+    {
+      "type": "java",
+      "name": "ms-producto (8085)",
+      "request": "launch",
+      "cwd": "${workspaceFolder}/Tienda_De_Ropa-ms-alvaro/ms-alvaro/producto/producto",
+      "mainClass": "ms_producto.producto.ProductoApplication",
+      "projectName": "producto",
+      "vmArgs": "-Xms48m -Xmx128m -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -Dspring.jmx.enabled=false"
+    }
+  ],
+  "compounds": [
+    {
+      "name": "Iniciar Gateway y los 4 Microservicios",
+      "configurations": [
+        "API Gateway (8080)",
+        "ms-usuario + JWT (8081)",
+        "ms-pedido (8083)",
+        "ms-carrito (8084)",
+        "ms-producto (8085)"
+      ],
+      "stopAll": true
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Frontend: Iniciar React (Vite :5173)",
+      "type": "shell",
+      "command": "npm run dev",
+      "options": {
+        "cwd": "${workspaceFolder}/tienda_ropa_react"
+      },
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "Frontend: Ejecutar 20 Pruebas Unitarias (Vitest)",
+      "type": "shell",
+      "command": "npm test",
+      "options": {
+        "cwd": "${workspaceFolder}/tienda_ropa_react"
+      },
+      "group": {
+        "kind": "test",
+        "isDefault": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Frontend: Pruebas + Cobertura (Vitest Coverage)",
+      "type": "shell",
+      "command": "npm run test:coverage",
+      "options": {
+        "cwd": "${workspaceFolder}/tienda_ropa_react"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Frontend: Compilar Producción (vite build)",
+      "type": "shell",
+      "command": "npm run build",
+      "options": {
+        "cwd": "${workspaceFolder}/tienda_ropa_react"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Backend: Ejecutar Pruebas JUnit (5 módulos)",
+      "type": "shell",
+      "command": "(cd usuario && ./mvnw test) && (cd gateway && ./mvnw test) && (cd producto/producto && ./mvnw test) && (cd pedido/pedido && ./mvnw test) && (cd carrito/carrito && ./mvnw test)",
+      "options": {
+        "cwd": "${workspaceFolder}/Tienda_De_Ropa-ms-alvaro/ms-alvaro"
+      },
+      "problemMatcher": []
+    }
+  ]
+}
