@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
+import { SkeletonProductosGrid } from '../components/LoadingState';
 import useProductos from '../hooks/useProductos';
 import {
   formatearPrecioCLP,
@@ -14,7 +15,7 @@ const FavoritosPage = () => {
   const sesion = obtenerSesionUsuario();
   const { productos, loading: loadingProductos } = useProductos();
   const [favoritosIds, setFavoritosIds] = useState<number[]>([]);
-  const [loadingFavs, setLoadingFavs] = useState(false);
+  const [loadingFavs, setLoadingFavs] = useState(() => Boolean(sesion));
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -75,9 +76,10 @@ const FavoritosPage = () => {
       </p>
 
       {error && <div className="alert alert-danger">{error}</div>}
-      {cargando && <p>Cargando favoritos...</p>}
 
-      {!cargando && productosFavoritos.length === 0 ? (
+      {cargando ? (
+        <SkeletonProductosGrid cantidad={4} />
+      ) : productosFavoritos.length === 0 ? (
         <div className="alert alert-light border text-center py-4">
           No tienes productos favoritos guardados todavía.{' '}
           <Link to="/productos" className="fw-semibold">

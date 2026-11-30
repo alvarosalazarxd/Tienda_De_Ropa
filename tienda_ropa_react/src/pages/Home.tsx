@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
+import { SkeletonProductosGrid } from '../components/LoadingState';
 import useProductos from '../hooks/useProductos';
 import {
   formatearPrecioCLP,
@@ -253,7 +254,6 @@ const Home = () => {
             </Link>
           </div>
 
-          {loading && <p className="text-muted">Cargando productos...</p>}
           {error && (
             <div className="alert alert-warning">
               No se pudo conectar al servicio de productos a través del Gateway
@@ -262,7 +262,10 @@ const Home = () => {
             </div>
           )}
 
-          <div className="row g-4">
+          {loading && destacados.length === 0 ? (
+            <SkeletonProductosGrid cantidad={4} />
+          ) : (
+            <div className="row g-4">
             {destacados.map((producto) => {
               const agotado = producto.stock <= 0;
               const bajoStock =
@@ -322,7 +325,8 @@ const Home = () => {
                 </div>
               );
             })}
-          </div>
+            </div>
+          )}
         </section>
 
         <section className="lookbook-banner my-5">

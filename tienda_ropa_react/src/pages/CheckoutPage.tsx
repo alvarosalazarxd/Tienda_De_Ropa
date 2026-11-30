@@ -1,6 +1,11 @@
 import axios from 'axios';
 import { FormEvent, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
+import {
+  OverlayProcesando,
+  SpinnerBoton,
+  SpinnerPantalla
+} from '../components/LoadingState';
 import useCarrito from '../hooks/useCarrito';
 import useProductos from '../hooks/useProductos';
 import {
@@ -40,7 +45,7 @@ const regionesChile = [
 const CheckoutPage = () => {
   const navigate = useNavigate();
   const sesion = obtenerSesionUsuario();
-  const { carrito, vaciar } = useCarrito();
+  const { carrito, loading: loadingCarrito, vaciar } = useCarrito();
   const { productos } = useProductos(true);
 
   const partesNombre = (sesion?.nombre ?? '').split(' ');
@@ -286,6 +291,12 @@ const CheckoutPage = () => {
 
   return (
     <div className="container my-4">
+      <OverlayProcesando
+        visible={procesando}
+        titulo="Procesando tu compra..."
+        subtitulo="Verificando inventario, registrando tu pedido y confirmando el pago."
+      />
+
       <Link
         to="/carrito"
         className="text-decoration-none text-secondary d-inline-block mb-3 fw-semibold"
@@ -319,7 +330,12 @@ const CheckoutPage = () => {
       {error && <div className="alert alert-danger">{error}</div>}
       {exito && <div className="alert alert-success">{exito}</div>}
 
-      {items.length === 0 && !exito ? (
+      {loadingCarrito && carrito === null && !exito ? (
+        <SpinnerPantalla
+          mensaje="Preparando tu checkout..."
+          subtitulo="Verificando los productos y el stock de tu bolsa."
+        />
+      ) : items.length === 0 && !exito ? (
         <div className="card border-0 shadow-sm p-5 text-center">
           <i className="bi bi-bag-x display-3 text-muted mb-3"></i>
           <h4 className="fw-bold">Tu bolsa está vacía</h4>
@@ -649,7 +665,11 @@ const CheckoutPage = () => {
                 procesando || items.length === 0 || problemasItems.length > 0
               }
             >
-              {procesando ? 'Procesando pedido...' : 'Confirmar compra'}
+              {procesando ? (
+                <SpinnerBoton texto="Procesando pedido..." />
+              ) : (
+                'Confirmar compra'
+              )}
             </button>
           </form>
         </div>

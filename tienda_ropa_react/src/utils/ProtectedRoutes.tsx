@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, Outlet, useNavigate } from 'react-router';
+import { SpinnerPantalla } from '../components/LoadingState';
 import { API_GATEWAY_URL, AUTH_TOKEN_KEY } from '../services/api.config';
 import {
   cerrarSesionUsuario,
@@ -92,11 +93,12 @@ const ProtectedRoutes = ({ requireAdmin = false }: ProtectedRoutesProps) => {
 
   if (estado === 'verificando') {
     return (
-      <main className="container py-5 text-center">
-        <div className="spinner-border text-dark mb-3" role="status">
-          <span className="visually-hidden">Verificando sesión...</span>
-        </div>
-        <p className="text-muted mb-0">Verificando sesión JWT...</p>
+      <main className="container py-5">
+        <SpinnerPantalla
+          mensaje="Verificando sesión JWT..."
+          subtitulo="Validando credenciales y permisos con el servidor."
+          alturaMinima="55vh"
+        />
       </main>
     );
   }

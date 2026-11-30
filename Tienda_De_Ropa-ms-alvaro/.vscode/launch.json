@@ -2,6 +2,16 @@
     "configurations": [
         {
             "type": "java",
+            "name": "Spring Boot-GatewayApplication<gateway>",
+            "request": "launch",
+            "cwd": "${workspaceFolder}",
+            "mainClass": "ms_gateway.gateway.GatewayApplication",
+            "projectName": "gateway",
+            "args": "",
+            "vmArgs": "-Xms48m -Xmx128m -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -Dspring.jmx.enabled=false"
+        },
+        {
+            "type": "java",
             "name": "Spring Boot-UsuarioApplication<usuario>",
             "request": "launch",
             "cwd": "${workspaceFolder}",
@@ -42,6 +52,16 @@
         }
     ],
     "compounds": [
+        {
+            "name": "Iniciar Gateway y los 4 Microservicios",
+            "configurations": [
+                "Spring Boot-GatewayApplication<gateway>",
+                "Spring Boot-UsuarioApplication<usuario>",
+                "Spring Boot-ProductoApplication<producto>",
+                "Spring Boot-PedidoApplication<pedido>",
+                "Spring Boot-CarritoApplication<carrito>"
+            ]
+        },
         {
             "name": "Iniciar los 4 Microservicios",
             "configurations": [

@@ -26,7 +26,7 @@ interface UseCarritoState {
 
 export const useCarrito = (): UseCarritoState => {
   const [carrito, setCarrito] = useState<Carrito | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
 
   const cargarCarrito = useCallback(async () => {

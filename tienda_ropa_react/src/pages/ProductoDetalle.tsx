@@ -1,5 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
+import {
+  SkeletonDetalleProducto,
+  SpinnerBoton
+} from '../components/LoadingState';
 import ProductoService, {
   esProductoActivo,
   formatearPrecioCLP,
@@ -17,7 +21,8 @@ const ProductoDetalle = () => {
   const [producto, setProducto] = useState<Producto | null>(null);
   const [talla, setTalla] = useState('');
   const [cantidad, setCantidad] = useState(1);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [agregando, setAgregando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [mensaje, setMensaje] = useState<string | null>(null);
 
@@ -25,11 +30,13 @@ const ProductoDetalle = () => {
     const cargarProducto = async () => {
       if (!id) {
         setError('Identificador de producto inválido.');
+        setLoading(false);
         return;
       }
       const numericId = Number(id);
       if (Number.isNaN(numericId)) {
         setError('Identificador de producto inválido.');
+        setLoading(false);
         return;
       }
 
@@ -69,6 +76,7 @@ const ProductoDetalle = () => {
     }
 
     setError(null);
+    setAgregando(true);
     try {
       await agregarAlCarrito(
         producto.id,
@@ -80,15 +88,13 @@ const ProductoDetalle = () => {
       setMensaje('Producto añadido al carrito exitosamente.');
     } catch {
       setError('No fue posible agregar el producto al carrito.');
+    } finally {
+      setAgregando(false);
     }
   };
 
   if (loading) {
-    return (
-      <main className="container my-5">
-        <p>Cargando producto...</p>
-      </main>
-    );
+    return <SkeletonDetalleProducto />;
   }
 
   if (error && !producto) {
@@ -260,11 +266,17 @@ const ProductoDetalle = () => {
               <button
                 type="button"
                 className="btn btn-fashion btn-lg rounded-pill px-4 fw-bold"
-                disabled={sinStock}
+                disabled={sinStock || agregando}
                 onClick={() => void handleAgregar()}
               >
-                <i className="bi bi-bag-plus me-2"></i>
-                Añadir al Carrito
+                {agregando ? (
+                  <SpinnerBoton texto="Añadiendo..." />
+                ) : (
+                  <>
+                    <i className="bi bi-bag-plus me-2"></i>
+                    Añadir al Carrito
+                  </>
+                )}
               </button>
 
               <Link

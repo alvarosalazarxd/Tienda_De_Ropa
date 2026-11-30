@@ -1,5 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
+import {
+  SkeletonProductosGrid,
+  SpinnerBoton
+} from '../components/LoadingState';
 import useProductos from '../hooks/useProductos';
 import useCarrito from '../hooks/useCarrito';
 import {
@@ -22,6 +26,8 @@ const CATEGORIAS_FILTRO = [
   { valor: 'ACCESORIOS', etiqueta: 'Accesorios' }
 ];
 
+const PRODUCTOS_POR_PAGINA = 8;
+
 const ProductoList = () => {
   // Hook personalizado que consulta el microservicio de productos en Spring Boot
   const { productos, loading, error, recargar } = useProductos();
@@ -33,9 +39,11 @@ const ProductoList = () => {
     () => searchParams.get('categoria')?.toUpperCase() || 'TODOS'
   );
   const [orden, setOrden] = useState('default');
+  const [paginaActual, setPaginaActual] = useState(1);
   const [cantidades, setCantidades] = useState<Record<number, number>>({});
   const [favoritos, setFavoritos] = useState<number[]>([]);
   const [mensaje, setMensaje] = useState<string | null>(null);
+  const [agregandoId, setAgregandoId] = useState<number | null>(null);
   const [productoAgregadoId, setProductoAgregadoId] = useState<number | null>(
     null
   );
@@ -96,6 +104,32 @@ const ProductoList = () => {
 
     return resultado;
   }, [productos, categoriaFiltro, busqueda, orden]);
+
+  // Reiniciar a la primera página al cambiar búsqueda, categoría u orden
+  useEffect(() => {
+    setPaginaActual(1);
+  }, [categoriaFiltro, busqueda, orden]);
+
+  const totalPaginas = Math.max(
+    1,
+    Math.ceil(productosFiltrados.length / PRODUCTOS_POR_PAGINA)
+  );
+  const paginaSegura = Math.min(paginaActual, totalPaginas);
+  const indiceInicio = (paginaSegura - 1) * PRODUCTOS_POR_PAGINA;
+  const productosPaginados = useMemo(
+    () =>
+      productosFiltrados.slice(
+        indiceInicio,
+        indiceInicio + PRODUCTOS_POR_PAGINA
+      ),
+    [productosFiltrados, indiceInicio]
+  );
+
+  const irAPagina = (nuevaPagina: number) => {
+    const objetivo = Math.min(totalPaginas, Math.max(1, nuevaPagina));
+    setPaginaActual(objetivo);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   const obtenerCantidad = (id: number) => cantidades[id] ?? 1;
 
@@ -158,6 +192,7 @@ const ProductoList = () => {
       return;
     }
 
+    setAgregandoId(producto.id);
     try {
       const tallas = obtenerTallasProducto(producto);
       await agregarAlCarrito(
@@ -176,6 +211,8 @@ const ProductoList = () => {
       setMensaje(
         'No se pudo conectar con el servicio de carrito a través del Gateway (puerto 8080).'
       );
+    } finally {
+      setAgregandoId(null);
     }
   };
 
@@ -217,8 +254,14 @@ const ProductoList = () => {
                 disabled={loading}
                 className="btn btn-gold btn-sm rounded-pill px-3"
               >
-                <i className="bi bi-arrow-clockwise me-1"></i>
-                {loading ? 'Actualizando...' : 'Actualizar lista'}
+                {loading ? (
+                  <SpinnerBoton texto="Actualizando..." />
+                ) : (
+                  <>
+                    <i className="bi bi-arrow-clockwise me-1"></i>
+                    Actualizar lista
+                  </>
+                )}
               </button>
             </div>
           </div>
@@ -306,14 +349,31 @@ const ProductoList = () => {
             </div>
 
             <p className="text-muted small mb-0">
-              Mostrando{' '}
-              <strong className="text-dark">{productosFiltrados.length}</strong>{' '}
-              productos
+              {loading && productos.length === 0 ? (
+                'Cargando catálogo...'
+              ) : (
+                <>
+                  Mostrando{' '}
+                  <strong className="text-dark">
+                    {productosPaginados.length}
+                  </strong>{' '}
+                  de{' '}
+                  <strong className="text-dark">
+                    {productosFiltrados.length}
+                  </strong>{' '}
+                  productos
+                </>
+              )}
             </p>
           </div>
         </section>
 
-        {productosFiltrados.length === 0 && !loading ? (
+        {loading && productos.length === 0 ? (
+          <SkeletonProductosGrid
+            cantidad={8}
+            columnas="col-12 col-sm-6 col-md-4 col-lg-3 d-flex"
+          />
+        ) : productosFiltrados.length === 0 ? (
           <div className="text-center py-5">
             <i className="bi bi-search fs-1 text-gold-deep d-block mb-3"></i>
             <h4 className="fw-bold">No encontramos productos</h4>
@@ -329,14 +389,16 @@ const ProductoList = () => {
             </button>
           </div>
         ) : (
-          <div className="row g-4">
-            {productosFiltrados.map((producto) => {
-              const agotado = producto.stock <= 0;
-              const bajoStock =
-                producto.stock > 0 && producto.stock <= producto.stockMinimo;
-              const esFavorito = favoritos.includes(producto.id);
-              const cantidad = obtenerCantidad(producto.id);
-              const recienAgregado = productoAgregadoId === producto.id;
+          <>
+            <div className="row g-4">
+              {productosPaginados.map((producto) => {
+                const agotado = producto.stock <= 0;
+                const bajoStock =
+                  producto.stock > 0 && producto.stock <= producto.stockMinimo;
+                const esFavorito = favoritos.includes(producto.id);
+                const cantidad = obtenerCantidad(producto.id);
+                const recienAgregado = productoAgregadoId === producto.id;
+                const estaAgregando = agregandoId === producto.id;
 
               return (
                 <div
@@ -459,21 +521,27 @@ const ProductoList = () => {
                               ? 'btn-success'
                               : 'btn-agregar-producto'
                           }`}
-                          disabled={agotado}
+                          disabled={agotado || estaAgregando}
                           onClick={() => void handleAgregarCarrito(producto)}
                         >
-                          <i
-                            className={`bi ${
-                              recienAgregado
-                                ? 'bi-check-circle'
-                                : 'bi-bag-plus'
-                            } me-1`}
-                          ></i>
-                          {agotado
-                            ? 'Sin stock'
-                            : recienAgregado
-                            ? '¡Agregado!'
-                            : 'Agregar al carrito'}
+                          {estaAgregando ? (
+                            <SpinnerBoton texto="Agregando..." />
+                          ) : (
+                            <>
+                              <i
+                                className={`bi ${
+                                  recienAgregado
+                                    ? 'bi-check-circle'
+                                    : 'bi-bag-plus'
+                                } me-1`}
+                              ></i>
+                              {agotado
+                                ? 'Sin stock'
+                                : recienAgregado
+                                ? '¡Agregado!'
+                                : 'Agregar al carrito'}
+                            </>
+                          )}
                         </button>
                       </div>
                     </div>
@@ -481,7 +549,67 @@ const ProductoList = () => {
                 </div>
               );
             })}
-          </div>
+            </div>
+
+            {totalPaginas > 1 && (
+              <nav
+                aria-label="Paginación de catálogo"
+                className="d-flex flex-column flex-sm-row justify-content-between align-items-center gap-3 mt-5 pt-3 border-top"
+              >
+                <small className="text-muted">
+                  Página <strong className="text-dark">{paginaSegura}</strong>{' '}
+                  de <strong className="text-dark">{totalPaginas}</strong>
+                </small>
+                <ul className="pagination pagination-fashion mb-0">
+                  <li
+                    className={`page-item ${paginaSegura === 1 ? 'disabled' : ''}`}
+                  >
+                    <button
+                      type="button"
+                      className="page-link"
+                      disabled={paginaSegura === 1}
+                      onClick={() => irAPagina(paginaSegura - 1)}
+                    >
+                      <i className="bi bi-chevron-left"></i>
+                    </button>
+                  </li>
+                  {Array.from({ length: totalPaginas }, (_, idx) => {
+                    const numPagina = idx + 1;
+                    return (
+                      <li
+                        key={numPagina}
+                        className={`page-item ${
+                          numPagina === paginaSegura ? 'active' : ''
+                        }`}
+                      >
+                        <button
+                          type="button"
+                          className="page-link"
+                          onClick={() => irAPagina(numPagina)}
+                        >
+                          {numPagina}
+                        </button>
+                      </li>
+                    );
+                  })}
+                  <li
+                    className={`page-item ${
+                      paginaSegura === totalPaginas ? 'disabled' : ''
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      className="page-link"
+                      disabled={paginaSegura === totalPaginas}
+                      onClick={() => irAPagina(paginaSegura + 1)}
+                    >
+                      <i className="bi bi-chevron-right"></i>
+                    </button>
+                  </li>
+                </ul>
+              </nav>
+            )}
+          </>
         )}
       </main>
     </div>

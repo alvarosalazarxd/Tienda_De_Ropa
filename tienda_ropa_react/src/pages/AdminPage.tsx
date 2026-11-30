@@ -1,5 +1,10 @@
 import { FormEvent, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
+import {
+  SkeletonMetricasAdmin,
+  SpinnerBoton,
+  SpinnerTablaFila
+} from '../components/LoadingState';
 import useProductos from '../hooks/useProductos';
 import usePedidos from '../hooks/usePedidos';
 import useUsuarios from '../hooks/useUsuarios';
@@ -792,6 +797,12 @@ const AdminPage = () => {
                 </small>
               </div>
 
+              {(loadingProductos || loadingPedidos) &&
+              productos.length === 0 &&
+              pedidos.length === 0 ? (
+                <SkeletonMetricasAdmin />
+              ) : (
+                <>
               <div className="row g-3 mb-4">
                 <div className="col-md-6 col-xl-3">
                   <div className="p-3 card-metric-admin d-flex justify-content-between align-items-center shadow-sm">
@@ -903,6 +914,8 @@ const AdminPage = () => {
                   })}
                 </div>
               </div>
+                </>
+              )}
             </section>
           )}
 
@@ -954,12 +967,11 @@ const AdminPage = () => {
                       </tr>
                     </thead>
                     <tbody>
-                      {loadingPedidos && (
-                        <tr>
-                          <td colSpan={7} className="text-center py-4">
-                            Cargando pedidos...
-                          </td>
-                        </tr>
+                      {loadingPedidos && pedidos.length === 0 && (
+                        <SpinnerTablaFila
+                          colSpan={7}
+                          mensaje="Cargando pedidos desde ms-pedido..."
+                        />
                       )}
                       {!loadingPedidos && pedidosFiltrados.length === 0 && (
                         <tr>
@@ -1081,12 +1093,11 @@ const AdminPage = () => {
                       </tr>
                     </thead>
                     <tbody>
-                      {loadingProductos && (
-                        <tr>
-                          <td colSpan={7} className="text-center py-4">
-                            Cargando productos...
-                          </td>
-                        </tr>
+                      {loadingProductos && productos.length === 0 && (
+                        <SpinnerTablaFila
+                          colSpan={7}
+                          mensaje="Cargando inventario desde ms-producto..."
+                        />
                       )}
                       {!loadingProductos && productosFiltrados.length === 0 && (
                         <tr>
@@ -1183,10 +1194,19 @@ const AdminPage = () => {
                       </tr>
                     </thead>
                     <tbody>
-                      {loadingUsuarios && (
+                      {loadingUsuarios && usuarios.length === 0 && (
+                        <SpinnerTablaFila
+                          colSpan={6}
+                          mensaje="Cargando usuarios desde ms-usuario..."
+                        />
+                      )}
+                      {!loadingUsuarios && usuarios.length === 0 && (
                         <tr>
-                          <td colSpan={6} className="text-center py-4">
-                            Cargando usuarios...
+                          <td
+                            colSpan={6}
+                            className="text-center py-4 text-muted"
+                          >
+                            No hay usuarios registrados.
                           </td>
                         </tr>
                       )}
@@ -1430,9 +1450,11 @@ const AdminPage = () => {
                           }
                           onClick={() => void handleActualizarEstadoPedido()}
                         >
-                          {actualizandoPedido
-                            ? 'Actualizando...'
-                            : 'Actualizar Estado'}
+                          {actualizandoPedido ? (
+                            <SpinnerBoton texto="Actualizando..." />
+                          ) : (
+                            'Actualizar Estado'
+                          )}
                         </button>
                       </div>
                       {requiereMotivo && !cerrado && (
@@ -1676,10 +1698,15 @@ const AdminPage = () => {
                     disabled={procesandoRetiro}
                     onClick={() => void handleRetirarProducto(true)}
                   >
-                    <i className="bi bi-arrow-counterclockwise me-2"></i>
-                    {procesandoRetiro
-                      ? 'Procesando...'
-                      : 'Retirar del catálogo y reembolsar/retirar en pedidos activos'}
+                    {procesandoRetiro ? (
+                      <SpinnerBoton texto="Procesando..." />
+                    ) : (
+                      <>
+                        <i className="bi bi-arrow-counterclockwise me-2"></i>
+                        Retirar del catálogo y reembolsar/retirar en pedidos
+                        activos
+                      </>
+                    )}
                   </button>
                 )}
 
@@ -1689,10 +1716,14 @@ const AdminPage = () => {
                   disabled={procesandoRetiro}
                   onClick={() => void handleRetirarProducto(false)}
                 >
-                  <i className="bi bi-eye-slash me-2"></i>
-                  {procesandoRetiro
-                    ? 'Procesando...'
-                    : 'Solo retirar del catálogo (mantener pedidos sin cambios)'}
+                  {procesandoRetiro ? (
+                    <SpinnerBoton texto="Procesando..." />
+                  ) : (
+                    <>
+                      <i className="bi bi-eye-slash me-2"></i>
+                      Solo retirar del catálogo (mantener pedidos sin cambios)
+                    </>
+                  )}
                 </button>
 
                 {pedidosConProductoARetirar.length === 0 && (
@@ -1907,7 +1938,11 @@ const AdminPage = () => {
                   className="btn btn-gold fw-bold"
                   disabled={guardandoProd}
                 >
-                  {guardandoProd ? 'Guardando...' : 'Guardar Cambios'}
+                  {guardandoProd ? (
+                    <SpinnerBoton texto="Guardando..." />
+                  ) : (
+                    'Guardar Cambios'
+                  )}
                 </button>
               </div>
             </form>

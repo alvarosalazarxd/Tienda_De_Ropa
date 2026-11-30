@@ -10,7 +10,7 @@ interface UseUsuariosState {
 
 export const useUsuarios = (): UseUsuariosState => {
   const [usuarios, setUsuarios] = useState<Usuario[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
 
   const cargarUsuarios = useCallback(async () => {

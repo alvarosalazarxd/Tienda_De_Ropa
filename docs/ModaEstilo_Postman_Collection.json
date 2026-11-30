@@ -1,0 +1,355 @@
+{
+  "info": {
+    "name": "Moda & Estilo - API Microservicios + JWT (DSY1104)",
+    "description": "Colección Postman completa para probar el API Gateway (puerto 8080), autenticación JWT (HS256 + BCrypt), CRUD de Productos, Carrito, Pedidos con reembolsos, Usuarios y Favoritos.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080/api" },
+    { "key": "authToken", "value": "" },
+    { "key": "usuarioId", "value": "1" },
+    { "key": "productoId", "value": "1" },
+    { "key": "pedidoId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "01 - API Gateway",
+      "item": [
+        {
+          "name": "Estado del API Gateway",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/gateway/estado"
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Autenticación JWT",
+      "item": [
+        {
+          "name": "Login Admin (guarda authToken automáticamente)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Login exitoso (200 OK)', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const data = pm.response.json();",
+                  "pm.test('Respuesta incluye token JWT', function () {",
+                  "    pm.expect(data.token).to.be.a('string').and.not.be.empty;",
+                  "});",
+                  "if (data.token) {",
+                  "    pm.collectionVariables.set('authToken', data.token);",
+                  "}",
+                  "if (data.usuario && data.usuario.id) {",
+                  "    pm.collectionVariables.set('usuarioId', String(data.usuario.id));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@modaestilo.cl\",\n  \"password\": \"admin123\"\n}"
+            },
+            "url": "{{baseUrl}}/login"
+          }
+        },
+        {
+          "name": "Verificar token en /api/protected (200 OK)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "url": "{{baseUrl}}/protected"
+          }
+        },
+        {
+          "name": "Verificar token Admin en /api/protected/admin (200 OK)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "url": "{{baseUrl}}/protected/admin"
+          }
+        },
+        {
+          "name": "Acceso sin token a /api/protected (espera 403)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/protected"
+          }
+        },
+        {
+          "name": "Registrar nuevo usuario cliente",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Cliente Prueba Postman\",\n  \"email\": \"cliente.postman@gmail.com\",\n  \"password\": \"clave123\"\n}"
+            },
+            "url": "{{baseUrl}}/usuarios/registro"
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Productos (CRUD + Stock)",
+      "item": [
+        {
+          "name": "Listar productos activos (público)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/productos"
+          }
+        },
+        {
+          "name": "Obtener producto por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/productos/{{productoId}}"
+          }
+        },
+        {
+          "name": "Crear producto (requiere JWT ADMIN)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Producto creado (201 Created)', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "const data = pm.response.json();",
+                  "if (data.id) {",
+                  "    pm.collectionVariables.set('productoId', String(data.id));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Chaqueta Denim Postman\",\n  \"descripcion\": \"Chaqueta de mezclilla corte urbano creada en prueba Postman\",\n  \"precio\": 45990,\n  \"categoria\": \"URBANO\",\n  \"stock\": 15,\n  \"stockMinimo\": 3\n}"
+            },
+            "url": "{{baseUrl}}/productos"
+          }
+        },
+        {
+          "name": "Actualizar producto (requiere JWT ADMIN)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Chaqueta Denim Edición 2026\",\n  \"descripcion\": \"Chaqueta actualizada desde Postman\",\n  \"precio\": 49990,\n  \"categoria\": \"URBANO\",\n  \"stock\": 20,\n  \"stockMinimo\": 4\n}"
+            },
+            "url": "{{baseUrl}}/productos/{{productoId}}"
+          }
+        },
+        {
+          "name": "Retirar producto del catálogo (soft-delete, JWT ADMIN)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "url": "{{baseUrl}}/productos/{{productoId}}/desactivar"
+          }
+        },
+        {
+          "name": "Reactivar producto en catálogo (JWT ADMIN)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "url": "{{baseUrl}}/productos/{{productoId}}/activar"
+          }
+        },
+        {
+          "name": "Eliminar producto permanentemente (JWT ADMIN)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "url": "{{baseUrl}}/productos/{{productoId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 - Carrito de Compras",
+      "item": [
+        {
+          "name": "Obtener carrito por usuario",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/carrito/{{usuarioId}}"
+          }
+        },
+        {
+          "name": "Agregar ítem al carrito",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productoId\": 1,\n  \"nombreProducto\": \"Polerón Oversize\",\n  \"cantidad\": 2,\n  \"precioUnitario\": 29990\n}"
+            },
+            "url": "{{baseUrl}}/carrito/{{usuarioId}}/items"
+          }
+        },
+        {
+          "name": "Vaciar carrito",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/carrito/{{usuarioId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 - Pedidos y Reembolsos",
+      "item": [
+        {
+          "name": "Crear pedido (tarjeta -> pagoInmediato: true)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Pedido creado (201 Created)', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "const data = pm.response.json();",
+                  "if (data.id) {",
+                  "    pm.collectionVariables.set('pedidoId', String(data.id));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuarioId\": 1,\n  \"pagoInmediato\": true,\n  \"metodoPago\": \"Tarjeta de Crédito/Débito\",\n  \"clienteNombre\": \"Cliente Prueba\",\n  \"clienteEmail\": \"cliente@modaestilo.cl\",\n  \"clienteTelefono\": \"+56912345678\",\n  \"direccion\": \"Av. Principal #123\",\n  \"comunaRegion\": \"Concepción, Biobío (CP: 4030000)\",\n  \"items\": [\n    {\n      \"productoId\": 1,\n      \"nombreProducto\": \"Polerón Oversize\",\n      \"talla\": \"M - Medium\",\n      \"cantidad\": 1,\n      \"precioUnitario\": 29990\n    }\n  ]\n}"
+            },
+            "url": "{{baseUrl}}/pedidos"
+          }
+        },
+        {
+          "name": "Listar todos los pedidos (requiere JWT ADMIN)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "url": "{{baseUrl}}/pedidos"
+          }
+        },
+        {
+          "name": "Listar pedidos por usuario",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/pedidos/usuario/{{usuarioId}}"
+          }
+        },
+        {
+          "name": "Cambiar estado de pedido (requiere JWT ADMIN)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "url": "{{baseUrl}}/pedidos/{{pedidoId}}/estado?estado=PREPARANDO"
+          }
+        },
+        {
+          "name": "Reembolsar pedido completo (requiere JWT ADMIN)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "url": "{{baseUrl}}/pedidos/{{pedidoId}}/reembolsar?motivo=Reembolso%20de%20prueba%20Postman"
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 - Usuarios y Favoritos",
+      "item": [
+        {
+          "name": "Listar usuarios (requiere JWT ADMIN)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "url": "{{baseUrl}}/usuarios"
+          }
+        },
+        {
+          "name": "Listar favoritos del usuario (requiere JWT)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "url": "{{baseUrl}}/usuarios/{{usuarioId}}/favoritos"
+          }
+        },
+        {
+          "name": "Agregar producto a favoritos (requiere JWT)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "url": "{{baseUrl}}/usuarios/{{usuarioId}}/favoritos/{{productoId}}"
+          }
+        }
+      ]
+    }
+  ]
+}

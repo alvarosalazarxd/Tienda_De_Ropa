@@ -15,7 +15,9 @@ export const useProductos = (incluirInactivos = false): UseProductosState => {
   const [productos, setProductos] = useState<Producto[]>(() =>
     obtenerCacheProductos(incluirInactivos)
   );
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(
+    () => obtenerCacheProductos(incluirInactivos).length === 0
+  );
   const [error, setError] = useState<Error | null>(null);
 
   const cargarProductos = useCallback(async () => {

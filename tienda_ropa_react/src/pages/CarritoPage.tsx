@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
+import { SpinnerPantalla } from '../components/LoadingState';
 import useCarrito from '../hooks/useCarrito';
 import useProductos from '../hooks/useProductos';
 import {
@@ -104,7 +105,12 @@ const CarritoPage = () => {
           </div>
         )}
 
-        {items.length === 0 && !loading ? (
+        {loading && carrito === null ? (
+          <SpinnerPantalla
+            mensaje="Cargando tu bolsa de compras..."
+            subtitulo="Sincronizando prendas, precios y stock disponible."
+          />
+        ) : items.length === 0 ? (
           <div className="text-center py-5">
             <i className="bi bi-cart-x text-muted display-1"></i>
             <h3 className="mt-3 fw-bold text-dark">Tu carrito está vacío</h3>

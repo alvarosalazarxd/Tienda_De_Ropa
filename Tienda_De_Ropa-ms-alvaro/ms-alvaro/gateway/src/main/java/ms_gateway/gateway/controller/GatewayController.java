@@ -33,6 +33,8 @@ public class GatewayController {
                 "estado", "ACTIVO",
                 "puerto", 8080,
                 "rutas", Map.of(
+                        "/api/login", usuarioUrl,
+                        "/api/protected/**", usuarioUrl,
                         "/api/usuarios/**", usuarioUrl,
                         "/api/pedidos/**", pedidoUrl,
                         "/api/carrito/**", carritoUrl,

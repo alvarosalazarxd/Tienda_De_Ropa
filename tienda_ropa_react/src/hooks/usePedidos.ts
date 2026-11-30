@@ -10,7 +10,7 @@ interface UsePedidosState {
 
 export const usePedidos = (usuarioId?: number | null): UsePedidosState => {
   const [pedidos, setPedidos] = useState<Pedido[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(() => usuarioId !== null);
   const [error, setError] = useState<Error | null>(null);
 
   const cargarPedidos = useCallback(async () => {

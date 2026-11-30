@@ -1,5 +1,9 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
+import {
+  SkeletonPedidosList,
+  SpinnerBoton
+} from '../components/LoadingState';
 import usePedidos from '../hooks/usePedidos';
 import useProductos from '../hooks/useProductos';
 import { extraerMensajeError } from '../services/api.config';
@@ -25,6 +29,7 @@ const MisComprasPage = () => {
   const { productos } = useProductos(true);
   const [mensaje, setMensaje] = useState<string | null>(null);
   const [errorAccion, setErrorAccion] = useState<string | null>(null);
+  const [cancelandoId, setCancelandoId] = useState<number | null>(null);
 
   const mapaProductos = useMemo(() => {
     const mapa = new Map<number, Producto>();
@@ -43,6 +48,7 @@ const MisComprasPage = () => {
 
     setErrorAccion(null);
     setMensaje(null);
+    setCancelandoId(pedido.id);
     try {
       await PedidoService.cancelar(pedido.id, 'Cancelado por el cliente');
       // Devolvemos las unidades al inventario del microservicio de productos
@@ -60,6 +66,8 @@ const MisComprasPage = () => {
       setErrorAccion(
         extraerMensajeError(err, 'No fue posible cancelar el pedido.')
       );
+    } finally {
+      setCancelandoId(null);
     }
   };
 
@@ -120,9 +128,9 @@ const MisComprasPage = () => {
             </div>
           )}
 
-          {loading && <p>Cargando historial de compras...</p>}
-
-          {!loading && pedidos.length === 0 ? (
+          {loading && pedidos.length === 0 ? (
+            <SkeletonPedidosList cantidad={3} />
+          ) : pedidos.length === 0 ? (
             <div className="alert alert-light text-center border py-4">
               {sesion
                 ? 'Aún no has realizado ninguna compra con tu cuenta.'
@@ -285,9 +293,14 @@ const MisComprasPage = () => {
                           <button
                             type="button"
                             className="btn btn-sm btn-outline-danger"
+                            disabled={cancelandoId === pedido.id}
                             onClick={() => void handleCancelarPedido(pedido)}
                           >
-                            Cancelar pedido
+                            {cancelandoId === pedido.id ? (
+                              <SpinnerBoton texto="Cancelando..." />
+                            ) : (
+                              'Cancelar pedido'
+                            )}
                           </button>
                         )}
                       </div>

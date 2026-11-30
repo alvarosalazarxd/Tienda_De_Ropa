@@ -1,5 +1,6 @@
 import { FormEvent, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
+import { SpinnerBoton } from '../components/LoadingState';
 import { extraerMensajeError } from '../services/api.config';
 import UsuarioService from '../services/usuario.service';
 
@@ -227,7 +228,11 @@ const RegistroPage = () => {
                   className="btn btn-fashion w-100 py-2 rounded-pill fw-bold"
                   disabled={loading}
                 >
-                  {loading ? 'Guardando...' : 'Registrarse'}
+                  {loading ? (
+                    <SpinnerBoton texto="Creando cuenta..." />
+                  ) : (
+                    'Registrarse'
+                  )}
                 </button>
               </form>
 
