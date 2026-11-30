@@ -79,9 +79,25 @@ cd Tienda_De_Ropa-ms-alvaro/ms-alvaro
 
 ---
 
-## 5. Análisis de Cobertura y Resultados
+## 5. Análisis de Cobertura y Resultados Reales (Vitest + V8)
 
-Al ejecutar `npm run test:coverage` dentro de `tienda_ropa_react`:
-- Vitest genera métricas de **Statements, Branches, Functions y Lines** usando el motor **V8** y crea el reporte interactivo HTML en `tienda_ropa_react/coverage/index.html`.
-- Las áreas críticas del negocio —**autenticación JWT, rutas protegidas, restricciones por rol, validaciones de formularios, control de stock en carrito, ciclo de vida de pedidos, componentes reutilizables (`ProductCard`, `Navbar`) y manejo de errores (`ErrorBoundary`)**— quedan verificadas tanto en casos positivos como negativos.
-- Para la demostración en la Sprint Review / Examen Transversal, basta abrir `coverage/index.html` en el navegador para mostrar línea por línea qué flujos están cubiertos y demostrar un fallo controlado editando temporalmente una aserción en `npm run test:watch`.
+Resultados reales obtenidos al ejecutar `npm run test:coverage` (`Vitest v1.6.1`, `Node v20.19.0`):
+
+- **Resultado de la suite:** **6 archivos de prueba aprobados (6/6)** · **20 pruebas aprobadas (20/20)** · **0 fallos** · Duración total `821ms`.
+- **Compilación de producción:** `npx tsc --noEmit` (**0 errores**) y `npm run build` (`vite build` completado en `472ms`, **0 errores**).
+
+| Módulo Crítico Evaluado | % Statements | % Branches | % Functions | % Lines |
+| :--- | :---: | :---: | :---: | :---: |
+| `src/components/ProductCard.tsx` | **100%** | **100%** | **100%** | **100%** |
+| `src/components/Navbar.tsx` | **100%** | 68.42% | **100%** | **100%** |
+| `src/components/ErrorBoundary.tsx` | **97.14%** | 83.33% | 66.66% | **97.14%** |
+| `src/pages/CarritoPage.tsx` | **92.30%** | 39.13% | 27.27% | **92.30%** |
+| `src/utils/ProtectedRoutes.tsx` | **90.15%** | **90.90%** | **100%** | **90.15%** |
+| `src/pages/LoginPage.tsx` | **85.85%** | 71.42% | 83.33% | **85.85%** |
+| `src/pages/RegistroPage.tsx` | **83.72%** | 50.00% | 80.00% | **83.72%** |
+| `src/services/*` (promedio) | **53.90%** | 52.77% | 28.98% | **53.90%** |
+| **Total global proyecto (todas las vistas/hooks)** | **23.68%** | **57.21%** | **40.44%** | **23.68%** |
+
+- El reporte HTML interactivo se genera en `tienda_ropa_react/coverage/index.html`.
+- Las áreas críticas del negocio —**autenticación JWT (`ProtectedRoutes` 90.15%, `LoginPage` 85.85%), registro (`RegistroPage` 83.72%), carrito (`CarritoPage` 92.30%), componentes reutilizables (`ProductCard` 100%, `Navbar` 100%) y resiliencia (`ErrorBoundary` 97.14%)**— alcanzan entre **83% y 100% de cobertura de líneas**.
+- Para la demostración en la Sprint Review / Examen Transversal, basta abrir `tienda_ropa_react/coverage/index.html` en el navegador y demostrar un fallo controlado editando temporalmente una aserción en `npm run test:watch`.
