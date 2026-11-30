@@ -1,4 +1,4 @@
-import axios from 'axios';
+import axios, { AxiosInstance } from 'axios';
 
 /**
  * URL base del API Gateway (puerto 8080), punto único de entrada
@@ -6,6 +6,73 @@ import axios from 'axios';
  */
 export const API_GATEWAY_URL =
   import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8080/api';
+
+/**
+ * Clave estándar en localStorage para el JWT (misma convención 'authToken').
+ */
+export const AUTH_TOKEN_KEY = 'authToken';
+export const SESION_USUARIO_KEY = 'usuario_activo';
+
+export function obtenerAuthToken(): string | null {
+  try {
+    return localStorage.getItem(AUTH_TOKEN_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function guardarAuthToken(token: string): void {
+  try {
+    localStorage.setItem(AUTH_TOKEN_KEY, token);
+  } catch {
+    // ignorar errores de almacenamiento local
+  }
+}
+
+export function eliminarAuthToken(): void {
+  try {
+    localStorage.removeItem(AUTH_TOKEN_KEY);
+  } catch {
+    // ignorar errores de almacenamiento local
+  }
+}
+
+/**
+ * Adjunta automáticamente Authorization: Bearer <authToken> a las peticiones Axios
+ * y limpia la sesión local si el servidor responde 401 (token expirado o inválido).
+ */
+export function aplicarInterceptorAuth(client: AxiosInstance): AxiosInstance {
+  client.interceptors.request.use((config) => {
+    const token = obtenerAuthToken();
+    if (token) {
+      config.headers.set('Authorization', `Bearer ${token}`);
+    }
+    return config;
+  });
+
+  client.interceptors.response.use(
+    (response) => response,
+    (error) => {
+      if (axios.isAxiosError(error) && error.response?.status === 401) {
+        const url = error.config?.url ?? '';
+        const esLogin =
+          url.includes('/login') || url.includes('/auth/login');
+        if (!esLogin && obtenerAuthToken()) {
+          eliminarAuthToken();
+          try {
+            localStorage.removeItem(SESION_USUARIO_KEY);
+          } catch {
+            // ignorar
+          }
+          window.dispatchEvent(new Event('sesionActualizada'));
+        }
+      }
+      return Promise.reject(error);
+    }
+  );
+
+  return client;
+}
 
 /**
  * Extrae el mensaje legible enviado por Spring Boot (mensaje / message / detail)

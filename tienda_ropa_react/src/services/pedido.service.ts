@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { API_GATEWAY_URL } from './api.config';
+import { API_GATEWAY_URL, aplicarInterceptorAuth } from './api.config';
 import type { Producto } from './producto.service';
 
 export type EstadoPedido =
@@ -42,6 +42,7 @@ export interface Pedido {
 
 export interface PedidoPayload {
   usuarioId: number;
+  pagoInmediato?: boolean;
   metodoPago?: string;
   clienteNombre?: string;
   clienteEmail?: string;
@@ -61,12 +62,14 @@ export interface PedidoPayload {
 const API_BASE_URL =
   import.meta.env.VITE_API_PEDIDOS_URL ?? API_GATEWAY_URL;
 
-const apiClient = axios.create({
-  baseURL: API_BASE_URL,
-  headers: {
-    'Content-Type': 'application/json'
-  }
-});
+const apiClient = aplicarInterceptorAuth(
+  axios.create({
+    baseURL: API_BASE_URL,
+    headers: {
+      'Content-Type': 'application/json'
+    }
+  })
+);
 
 const resource = '/pedidos';
 

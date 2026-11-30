@@ -1,6 +1,7 @@
 
 package ms_usuario.usuario.model;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import ms_usuario.usuario.enums.RolUsuario;
 import jakarta.persistence.*;
 
@@ -17,6 +18,8 @@ public class Usuario {
 
     private String nombre;
     private String email;
+
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String password;
 
     // ROL DEL USUARIO

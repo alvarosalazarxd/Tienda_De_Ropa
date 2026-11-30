@@ -1,5 +1,12 @@
 import axios from 'axios';
-import { API_GATEWAY_URL } from './api.config';
+import {
+  API_GATEWAY_URL,
+  aplicarInterceptorAuth,
+  eliminarAuthToken,
+  guardarAuthToken,
+  obtenerAuthToken,
+  SESION_USUARIO_KEY
+} from './api.config';
 
 export type RolUsuario = 'CLIENTE' | 'ADMIN';
 
@@ -19,20 +26,50 @@ export interface UsuarioPayload {
   password: string;
 }
 
+export interface LoginRespuesta {
+  token: string;
+  usuario: Usuario;
+  message?: string;
+}
+
+export interface VerificacionTokenRespuesta {
+  valid: boolean;
+  message?: string;
+  usuario?: Usuario;
+}
+
 // Todas las peticiones pasan por el API Gateway (8080 -> usuario 8081)
 const API_BASE_URL =
   import.meta.env.VITE_API_USUARIOS_URL ?? API_GATEWAY_URL;
 
-const apiClient = axios.create({
-  baseURL: API_BASE_URL,
-  headers: {
-    'Content-Type': 'application/json'
-  }
-});
+const apiClient = aplicarInterceptorAuth(
+  axios.create({
+    baseURL: API_BASE_URL,
+    headers: {
+      'Content-Type': 'application/json'
+    }
+  })
+);
 
 const resource = '/usuarios';
 
 export const UsuarioService = {
+  async login(email: string, password: string): Promise<LoginRespuesta> {
+    const { data } = await apiClient.post<LoginRespuesta>('/login', {
+      email,
+      password
+    });
+    return data;
+  },
+
+  async verificarToken(
+    requireAdmin = false
+  ): Promise<VerificacionTokenRespuesta> {
+    const ruta = requireAdmin ? '/protected/admin' : '/protected';
+    const { data } = await apiClient.get<VerificacionTokenRespuesta>(ruta);
+    return data;
+  },
+
   async listar(): Promise<Usuario[]> {
     const { data } = await apiClient.get<Usuario[]>(resource);
     return Array.isArray(data) ? data : [];
@@ -112,12 +149,12 @@ export const UsuarioService = {
   }
 };
 
-// Manejo simple de la sesion del usuario logueado en el navegador
-const SESION_KEY = 'usuario_activo';
-
+// Manejo de sesión autenticada con JWT ('authToken') en el navegador
 export function obtenerSesionUsuario(): Usuario | null {
   try {
-    const data = localStorage.getItem(SESION_KEY);
+    const token = obtenerAuthToken();
+    if (!token) return null;
+    const data = localStorage.getItem(SESION_USUARIO_KEY);
     if (!data) return null;
     return JSON.parse(data) as Usuario;
   } catch {
@@ -125,7 +162,13 @@ export function obtenerSesionUsuario(): Usuario | null {
   }
 }
 
-export function guardarSesionUsuario(usuario: Usuario): void {
+export function guardarSesionUsuario(
+  usuario: Usuario,
+  token?: string
+): void {
+  if (token) {
+    guardarAuthToken(token);
+  }
   const datosSeguros: Usuario = {
     id: usuario.id,
     nombre: usuario.nombre,
@@ -134,13 +177,14 @@ export function guardarSesionUsuario(usuario: Usuario): void {
     activo: usuario.activo,
     favoritos: usuario.favoritos
   };
-  localStorage.setItem(SESION_KEY, JSON.stringify(datosSeguros));
+  localStorage.setItem(SESION_USUARIO_KEY, JSON.stringify(datosSeguros));
   window.dispatchEvent(new Event('sesionActualizada'));
   window.dispatchEvent(new Event('carritoActualizado'));
 }
 
 export function cerrarSesionUsuario(): void {
-  localStorage.removeItem(SESION_KEY);
+  eliminarAuthToken();
+  localStorage.removeItem(SESION_USUARIO_KEY);
   window.dispatchEvent(new Event('sesionActualizada'));
   window.dispatchEvent(new Event('carritoActualizado'));
 }

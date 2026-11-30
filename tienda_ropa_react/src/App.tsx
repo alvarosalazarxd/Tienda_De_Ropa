@@ -12,6 +12,7 @@ import RegistroPage from './pages/RegistroPage';
 import FavoritosPage from './pages/FavoritosPage';
 import MisComprasPage from './pages/MisComprasPage';
 import AdminPage from './pages/AdminPage';
+import ProtectedRoutes from './utils/ProtectedRoutes';
 
 const App = () => {
   const location = useLocation();
@@ -32,9 +33,13 @@ const App = () => {
           <Route path="/checkout" element={<CheckoutPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/registro" element={<RegistroPage />} />
-          <Route path="/favoritos" element={<FavoritosPage />} />
           <Route path="/mis-compras" element={<MisComprasPage />} />
-          <Route path="/admin" element={<AdminPage />} />
+          <Route element={<ProtectedRoutes />}>
+            <Route path="/favoritos" element={<FavoritosPage />} />
+          </Route>
+          <Route element={<ProtectedRoutes requireAdmin />}>
+            <Route path="/admin" element={<AdminPage />} />
+          </Route>
           <Route
             path="*"
             element={

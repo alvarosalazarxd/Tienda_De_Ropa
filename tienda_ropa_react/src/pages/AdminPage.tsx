@@ -617,7 +617,7 @@ const AdminPage = () => {
 
   const handleCerrarSesionAdmin = () => {
     cerrarSesionUsuario();
-    navigate('/login');
+    navigate('/login', { replace: true });
   };
 
   const nombreAdmin = sesion?.nombre ?? 'Administrador';

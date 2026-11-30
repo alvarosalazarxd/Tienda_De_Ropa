@@ -32,7 +32,11 @@ public class GatewayRoutesConfig {
      */
     @Bean
     public RouterFunction<ServerResponse> gatewayRoutes() {
-        return crearRuta("ms-usuario", "/api/usuarios/**", usuarioUrl)
+        return crearRuta("ms-auth-login", "/api/login", usuarioUrl)
+                .and(crearRuta("ms-auth-protected-root", "/api/protected", usuarioUrl))
+                .and(crearRuta("ms-auth-protected-sub", "/api/protected/**", usuarioUrl))
+                .and(crearRuta("ms-auth", "/api/auth/**", usuarioUrl))
+                .and(crearRuta("ms-usuario", "/api/usuarios/**", usuarioUrl))
                 .and(crearRuta("ms-pedido", "/api/pedidos/**", pedidoUrl))
                 .and(crearRuta("ms-carrito", "/api/carrito/**", carritoUrl))
                 .and(crearRuta("ms-producto", "/api/productos/**", productoUrl));

@@ -52,6 +52,9 @@ public class Pedido {
     @Column(name = "monto_reembolsado")
     private Double montoReembolsado = 0.0;
 
+    @Transient
+    private Boolean pagoInmediato = false;
+
     @OneToMany(
             cascade = CascadeType.ALL,
             orphanRemoval = true
@@ -331,5 +334,13 @@ public class Pedido {
         this.montoReembolsado = montoReembolsado != null && montoReembolsado >= 0
                 ? montoReembolsado
                 : 0.0;
+    }
+
+    public Boolean getPagoInmediato() {
+        return Boolean.TRUE.equals(pagoInmediato);
+    }
+
+    public void setPagoInmediato(Boolean pagoInmediato) {
+        this.pagoInmediato = Boolean.TRUE.equals(pagoInmediato);
     }
 }

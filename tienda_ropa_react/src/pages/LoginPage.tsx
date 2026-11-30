@@ -31,20 +31,19 @@ const LoginPage = () => {
     setLoading(true);
     setError(null);
     try {
-      // Consultamos al usuario por correo en el microservicio (puerto 8081)
-      const usuario = await UsuarioService.obtenerPorEmail(correoLimpio);
+      // Autenticación en servidor (POST /api/login) -> valida con BCrypt y devuelve JWT firmado
+      const { token, usuario } = await UsuarioService.login(
+        correoLimpio,
+        password
+      );
 
-      if (!usuario || usuario.password !== password) {
-        setError('Correo o contraseña incorrectos.');
+      if (!token || !usuario) {
+        setError('Respuesta de autenticación inválida del servidor.');
         return;
       }
 
-      if (!usuario.activo) {
-        setError(
-          'Tu cuenta se encuentra deshabilitada. Contacta al administrador.'
-        );
-        return;
-      }
+      // Guardamos el token JWT ('authToken') y la sesión verificada
+      guardarSesionUsuario(usuario, token);
 
       // Si el usuario habia agregado prendas como invitado, las migramos a su carrito real
       const invitadoId = obtenerInvitadoIdSiExiste();
@@ -73,19 +72,17 @@ const LoginPage = () => {
         }
       }
 
-      guardarSesionUsuario(usuario);
-
       if (usuario.rol === 'ADMIN') {
-        navigate('/admin');
+        navigate('/admin', { replace: true });
       } else {
-        navigate('/productos');
+        navigate('/productos', { replace: true });
       }
     } catch (err) {
       console.error(err);
       setError(
         extraerMensajeError(
           err,
-          'No fue posible conectar con el servicio de usuarios a través del Gateway (puerto 8080).'
+          'Correo o contraseña incorrectos, o el servicio de usuarios no está disponible.'
         )
       );
     } finally {

@@ -66,6 +66,20 @@ class PedidoServiceImplTest {
     }
 
     @Test
+    @DisplayName("Crear pedido con pagoInmediato (tarjeta) inicia directamente en PAGADO")
+    void crearPedido_conPagoInmediato_iniciaPagado() {
+        Pedido entrada = crearPedidoDemo(EstadoPedido.PENDIENTE);
+        entrada.setPagoInmediato(true);
+        entrada.setMetodoPago("Tarjeta de Crédito/Débito");
+        when(pedidoRepository.save(any(Pedido.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        Pedido creado = pedidoService.crearPedido(entrada);
+
+        assertEquals(EstadoPedido.PAGADO, creado.getEstado());
+        assertEquals(64970.0, creado.getTotal());
+    }
+
+    @Test
     @DisplayName("Crear pedido sin ítems lanza 400 BAD_REQUEST")
     void crearPedido_sinItems_lanzaBadRequest() {
         Pedido vacio = new Pedido();

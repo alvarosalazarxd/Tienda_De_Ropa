@@ -6,6 +6,7 @@ import ms_usuario.usuario.client.ProductoClient;
 import ms_usuario.usuario.enums.RolUsuario;
 import ms_usuario.usuario.repository.UsuarioRepository;
 
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.http.HttpStatus;
@@ -20,6 +21,7 @@ public class UsuarioServiceImpl implements UsuarioService {
 
     private final UsuarioRepository usuarioRepository;
     private final ProductoClient productoClient;
+    private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
     public UsuarioServiceImpl(
             UsuarioRepository usuarioRepository,
@@ -46,6 +48,53 @@ public class UsuarioServiceImpl implements UsuarioService {
     @Override
     public Optional<Usuario> obtenerPorEmail(String email) {
         return usuarioRepository.findByEmail(email);
+    }
+
+    // =========================
+    // AUTENTICAR USUARIO (SERVIDOR)
+    // =========================
+
+    @Override
+    @Transactional
+    public Usuario autenticar(String identificador, String rawPassword) {
+        if (identificador == null || identificador.isBlank() || rawPassword == null || rawPassword.isBlank()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Ingresa tu correo y contraseña.");
+        }
+
+        String correoNormalizado = identificador.trim().toLowerCase();
+        Usuario usuario = usuarioRepository.findByEmail(correoNormalizado)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.UNAUTHORIZED,
+                        "Correo o contraseña incorrectos."));
+
+        String passwordGuardada = usuario.getPassword();
+        boolean coincide;
+        if (esHashBcrypt(passwordGuardada)) {
+            coincide = passwordEncoder.matches(rawPassword, passwordGuardada);
+        } else {
+            coincide = passwordGuardada != null && passwordGuardada.equals(rawPassword);
+            if (coincide) {
+                // Migramos automáticamente contraseñas antiguas en texto plano a BCrypt
+                usuario.setPassword(passwordEncoder.encode(rawPassword));
+                usuarioRepository.save(usuario);
+            }
+        }
+
+        if (!coincide) {
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED,
+                    "Correo o contraseña incorrectos.");
+        }
+
+        if (!usuario.estaActivo()) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Tu cuenta se encuentra deshabilitada. Contacta al administrador.");
+        }
+
+        return usuario;
     }
 
     // =========================
@@ -89,6 +138,7 @@ public class UsuarioServiceImpl implements UsuarioService {
 
         usuario.setNombre(usuario.getNombre().trim());
         usuario.setEmail(emailNormalizado);
+        usuario.setPassword(hashearSiEsNecesario(usuario.getPassword()));
 
         // No permitir asignar ADMIN desde el registro.
         usuario.setRol(RolUsuario.CLIENTE);
@@ -116,9 +166,15 @@ public class UsuarioServiceImpl implements UsuarioService {
 
         Usuario usuario = bloquear(id);
 
-        usuario.setNombre(detallesUsuario.getNombre());
-        usuario.setEmail(detallesUsuario.getEmail());
-        usuario.setPassword(detallesUsuario.getPassword());
+        if (detallesUsuario.getNombre() != null && !detallesUsuario.getNombre().isBlank()) {
+            usuario.setNombre(detallesUsuario.getNombre().trim());
+        }
+        if (detallesUsuario.getEmail() != null && !detallesUsuario.getEmail().isBlank()) {
+            usuario.setEmail(detallesUsuario.getEmail().trim().toLowerCase());
+        }
+        if (detallesUsuario.getPassword() != null && !detallesUsuario.getPassword().isBlank()) {
+            usuario.setPassword(hashearSiEsNecesario(detallesUsuario.getPassword()));
+        }
 
         // El rol y el estado activo NO se cambian aquí.
         return usuarioRepository.save(usuario);
@@ -269,5 +325,14 @@ public class UsuarioServiceImpl implements UsuarioService {
                     HttpStatus.CONFLICT,
                     "El usuario está deshabilitado.");
         }
+    }
+
+    private boolean esHashBcrypt(String value) {
+        return value != null
+                && (value.startsWith("$2a$") || value.startsWith("$2b$") || value.startsWith("$2y$"));
+    }
+
+    private String hashearSiEsNecesario(String password) {
+        return esHashBcrypt(password) ? password : passwordEncoder.encode(password);
     }
 }

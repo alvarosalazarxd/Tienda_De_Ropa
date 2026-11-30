@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { API_GATEWAY_URL } from './api.config';
+import { API_GATEWAY_URL, aplicarInterceptorAuth } from './api.config';
 import { obtenerSesionUsuario } from './usuario.service';
 
 export interface ItemCarrito {
@@ -25,12 +25,14 @@ export type ItemCarritoPayload = Omit<ItemCarrito, 'id' | 'subtotal'>;
 const API_BASE_URL =
   import.meta.env.VITE_API_CARRITO_URL ?? API_GATEWAY_URL;
 
-const apiClient = axios.create({
-  baseURL: API_BASE_URL,
-  headers: {
-    'Content-Type': 'application/json'
-  }
-});
+const apiClient = aplicarInterceptorAuth(
+  axios.create({
+    baseURL: API_BASE_URL,
+    headers: {
+      'Content-Type': 'application/json'
+    }
+  })
+);
 
 const resource = '/carrito';
 

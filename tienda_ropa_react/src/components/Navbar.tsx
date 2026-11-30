@@ -28,7 +28,7 @@ const Navbar = () => {
 
   const handleCerrarSesion = () => {
     cerrarSesionUsuario();
-    navigate('/');
+    navigate('/', { replace: true });
   };
 
   return (

@@ -208,10 +208,13 @@ const CheckoutPage = () => {
       const comunaRegionTexto = `${comuna.trim()}, ${ciudad.trim()}, ${region} (CP: ${codigoPostal})`;
       const clienteNombreTexto = `${nombre.trim()} ${apellido.trim()}`.trim();
 
-      // Registramos el pedido completo en el microservicio de pedidos (puerto 8083)
+      // Registramos el pedido completo en el microservicio de pedidos (puerto 8083).
+      // Si es tarjeta de prueba se aprueba inmediatamente (pagoInmediato: true -> PAGADO);
+      // si es transferencia queda PENDIENTE hasta verificación del administrador.
       const usuarioPedidoId = sesion?.id ?? usuarioCarritoId;
       const nuevoPedido = await PedidoService.crear({
         usuarioId: usuarioPedidoId,
+        pagoInmediato: metodoPago === 'tarjeta',
         metodoPago: metodoPagoEtiqueta,
         clienteNombre: clienteNombreTexto,
         clienteEmail: correo.trim(),
@@ -226,11 +229,6 @@ const CheckoutPage = () => {
           precioUnitario: item.precioUnitario
         }))
       });
-
-      // 3. Si pago con tarjeta lo dejamos altiro como PAGADO; transferencia queda PENDIENTE
-      if (metodoPago === 'tarjeta') {
-        await PedidoService.cambiarEstado(nuevoPedido.id, 'PAGADO');
-      }
 
       // Guardamos respaldo local para compatibilidad con vistas del navegador
       guardarDespachoPedido(nuevoPedido.id, {

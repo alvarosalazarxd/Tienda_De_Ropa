@@ -58,8 +58,12 @@ public class PedidoServiceImpl implements PedidoService {
         // Asignar fecha actual
         pedido.setFecha(LocalDateTime.now());
 
-        // Los pedidos nuevos comienzan pendientes
-        pedido.setEstado(EstadoPedido.PENDIENTE);
+        // Tarjeta aprobada en checkout queda PAGADO; transferencia u otros quedan PENDIENTE
+        pedido.setEstado(
+                Boolean.TRUE.equals(pedido.getPagoInmediato())
+                        ? EstadoPedido.PAGADO
+                        : EstadoPedido.PENDIENTE
+        );
         pedido.setMontoReembolsado(0.0);
         pedido.setMotivoEstado(null);
 

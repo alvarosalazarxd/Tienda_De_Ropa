@@ -19,6 +19,9 @@ public interface UsuarioService {
 
     Optional<Usuario> obtenerPorEmail(String email);
 
+    // AUTENTICACIÓN
+    Usuario autenticar(String identificador, String rawPassword);
+
     // CREAR Y ACTUALIZAR
     Usuario guardar(Usuario usuario);
 

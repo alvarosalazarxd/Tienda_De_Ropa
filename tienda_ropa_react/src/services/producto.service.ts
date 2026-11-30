@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { API_GATEWAY_URL } from './api.config';
+import { API_GATEWAY_URL, aplicarInterceptorAuth } from './api.config';
 
 export type CategoriaProducto =
   | 'URBANO'
@@ -36,12 +36,14 @@ export interface StockRespuesta {
 const API_BASE_URL =
   import.meta.env.VITE_API_PRODUCTOS_URL ?? API_GATEWAY_URL;
 
-const apiClient = axios.create({
-  baseURL: API_BASE_URL,
-  headers: {
-    'Content-Type': 'application/json'
-  }
-});
+const apiClient = aplicarInterceptorAuth(
+  axios.create({
+    baseURL: API_BASE_URL,
+    headers: {
+      'Content-Type': 'application/json'
+    }
+  })
+);
 
 const resource = '/productos';
 
