@@ -23,24 +23,156 @@ import PedidoService, {
 import { extraerMensajeError } from '../services/api.config';
 import { obtenerSesionUsuario } from '../services/usuario.service';
 
-const regionesChile = [
-  'Arica y Parinacota',
-  'Tarapacá',
-  'Antofagasta',
-  'Atacama',
-  'Coquimbo',
-  'Valparaíso',
-  'Metropolitana de Santiago',
-  "Libertador General Bernardo O'Higgins",
-  'Maule',
-  'Ñuble',
-  'Biobío',
-  'La Araucanía',
-  'Los Ríos',
-  'Los Lagos',
-  'Aysén del General Carlos Ibáñez del Campo',
-  'Magallanes y de la Antártica Chilena'
-];
+const comunasPorRegion: Record<string, string[]> = {
+  'Arica y Parinacota': ['Arica', 'Camarones', 'Putre', 'General Lagos'],
+  Tarapacá: ['Iquique', 'Alto Hospicio', 'Pozo Almonte', 'Pica', 'Huara'],
+  Antofagasta: [
+    'Antofagasta',
+    'Calama',
+    'Tocopilla',
+    'Mejillones',
+    'Taltal',
+    'San Pedro de Atacama'
+  ],
+  Atacama: [
+    'Copiapó',
+    'Vallenar',
+    'Caldera',
+    'Chañaral',
+    'Tierra Amarilla',
+    'Diego de Almagro'
+  ],
+  Coquimbo: [
+    'La Serena',
+    'Coquimbo',
+    'Ovalle',
+    'Illapel',
+    'Vicuña',
+    'Salamanca',
+    'Los Vilos'
+  ],
+  Valparaíso: [
+    'Valparaíso',
+    'Viña del Mar',
+    'Quilpué',
+    'Villa Alemana',
+    'Concón',
+    'Quillota',
+    'San Antonio',
+    'Los Andes',
+    'San Felipe',
+    'Limache',
+    'La Calera'
+  ],
+  'Metropolitana de Santiago': [
+    'Santiago',
+    'Providencia',
+    'Las Condes',
+    'Ñuñoa',
+    'La Florida',
+    'Maipú',
+    'Puente Alto',
+    'Vitacura',
+    'Lo Barnechea',
+    'Peñalolén',
+    'San Bernardo',
+    'Quilicura',
+    'Macul',
+    'San Miguel',
+    'Independencia',
+    'Recoleta',
+    'Estación Central',
+    'Pudahuel',
+    'Colina',
+    'Melipilla'
+  ],
+  "Libertador General Bernardo O'Higgins": [
+    'Rancagua',
+    'Machalí',
+    'San Fernando',
+    'Rengo',
+    'Santa Cruz',
+    'San Vicente',
+    'Pichilemu'
+  ],
+  Maule: [
+    'Talca',
+    'Curicó',
+    'Linares',
+    'Constitución',
+    'Cauquenes',
+    'Molina',
+    'Parral',
+    'San Javier'
+  ],
+  Ñuble: [
+    'Chillán',
+    'Chillán Viejo',
+    'San Carlos',
+    'Bulnes',
+    'Quillón',
+    'Coelemu',
+    'Yungay'
+  ],
+  Biobío: [
+    'Concepción',
+    'Talcahuano',
+    'San Pedro de la Paz',
+    'Chiguayante',
+    'Hualpén',
+    'Coronel',
+    'Lota',
+    'Penco',
+    'Tomé',
+    'Los Ángeles',
+    'Arauco',
+    'Cañete',
+    'Nacimiento',
+    'Laja'
+  ],
+  'La Araucanía': [
+    'Temuco',
+    'Padre Las Casas',
+    'Villarrica',
+    'Pucón',
+    'Angol',
+    'Lautaro',
+    'Victoria',
+    'Nueva Imperial'
+  ],
+  'Los Ríos': [
+    'Valdivia',
+    'La Unión',
+    'Río Bueno',
+    'Panguipulli',
+    'Paillaco',
+    'Los Lagos'
+  ],
+  'Los Lagos': [
+    'Puerto Montt',
+    'Puerto Varas',
+    'Osorno',
+    'Castro',
+    'Ancud',
+    'Quellón',
+    'Calbuco',
+    'Frutillar'
+  ],
+  'Aysén del General Carlos Ibáñez del Campo': [
+    'Coyhaique',
+    'Puerto Aysén',
+    'Chile Chico',
+    'Cochrane'
+  ],
+  'Magallanes y de la Antártica Chilena': [
+    'Punta Arenas',
+    'Puerto Natales',
+    'Porvenir',
+    'Cabo de Hornos'
+  ]
+};
+
+const regionesChile = Object.keys(comunasPorRegion);
 
 const CheckoutPage = () => {
   const navigate = useNavigate();
@@ -56,7 +188,6 @@ const CheckoutPage = () => {
   const [correo, setCorreo] = useState(sesion?.email ?? '');
   const [telefono, setTelefono] = useState('');
   const [region, setRegion] = useState('');
-  const [ciudad, setCiudad] = useState('');
   const [comuna, setComuna] = useState('');
   const [calle, setCalle] = useState('');
   const [numero, setNumero] = useState('');
@@ -85,6 +216,25 @@ const CheckoutPage = () => {
 
   const items = carrito?.items ?? [];
   const total = carrito?.total ?? 0;
+  const totalPrendas = items.reduce((acc, item) => acc + item.cantidad, 0);
+  const comunasDisponibles = region ? (comunasPorRegion[region] ?? []) : [];
+
+  const handleCambiarRegion = (nuevaRegion: string) => {
+    setRegion(nuevaRegion);
+    setComuna('');
+  };
+
+  const mostrarError = (mensajeError: string) => {
+    setError(mensajeError);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const rellenarTarjetaDemo = () => {
+    setNumeroTarjeta('4242 4242 4242 4242');
+    setExpiracion('12/99');
+    setCvv('123');
+    setError(null);
+  };
 
   const problemasItems = useMemo(() => {
     const lista: string[] = [];
@@ -121,52 +271,66 @@ const CheckoutPage = () => {
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (items.length === 0) {
-      setError('Tu carrito está vacío.');
+      mostrarError('Tu carrito está vacío.');
       return;
     }
 
     if (problemasItems.length > 0) {
-      setError(
+      mostrarError(
         'Revisa tu bolsa antes de pagar: hay productos sin stock suficiente o retirados del catálogo.'
       );
       return;
     }
 
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo.trim())) {
-      setError('Por favor ingresa un correo electrónico válido (ej.: nombre@correo.cl).');
+    if (nombre.trim().length < 2 || apellido.trim().length < 2) {
+      mostrarError('Por favor ingresa tu nombre y apellido completos.');
       return;
     }
 
-    if (telefono.replace(/\D/g, '').length < 8) {
-      setError('Por favor ingresa un número de teléfono válido (al menos 8 dígitos).');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo.trim())) {
+      mostrarError(
+        'Por favor ingresa un correo electrónico válido (ej.: nombre@correo.cl).'
+      );
+      return;
+    }
+
+    if (!/^\d{9}$/.test(telefono)) {
+      mostrarError(
+        'El número de teléfono debe tener exactamente 9 dígitos después del +56 (ej.: 912345678).'
+      );
+      return;
+    }
+
+    if (!region || !comuna) {
+      mostrarError('Por favor selecciona tu región y ciudad o comuna de envío.');
       return;
     }
 
     if (!/^\d{7}$/.test(codigoPostal)) {
-      setError('El código postal debe tener exactamente 7 dígitos.');
+      mostrarError('El código postal debe tener exactamente 7 dígitos.');
       return;
     }
 
     if (metodoPago === 'tarjeta') {
       const tarjetaSinEspacios = numeroTarjeta.replace(/\s/g, '');
       if (tarjetaSinEspacios !== '4242424242424242') {
-        setError(
+        mostrarError(
           'Tarjeta de demostración: usa el número de prueba 4242 4242 4242 4242.'
         );
         return;
       }
       if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(expiracion)) {
-        setError('Usa el formato MM/AA para la fecha de vencimiento.');
+        mostrarError('Usa el formato MM/AA para la fecha de vencimiento.');
         return;
       }
       const [mes, anio] = expiracion.split('/').map(Number);
       const fechaVenc = new Date(2000 + anio, mes, 1);
       if (fechaVenc <= new Date()) {
-        setError('La tarjeta ingresada se encuentra vencida.');
+        mostrarError('La tarjeta ingresada se encuentra vencida.');
         return;
       }
       if (cvv !== '123') {
-        setError('El CVV de demostración es 123.');
+        mostrarError('El CVV de demostración es 123.');
         return;
       }
     }
@@ -210,8 +374,9 @@ const CheckoutPage = () => {
           ? 'Tarjeta de Crédito/Débito'
           : 'Transferencia Bancaria';
 
-      const comunaRegionTexto = `${comuna.trim()}, ${ciudad.trim()}, ${region} (CP: ${codigoPostal})`;
+      const comunaRegionTexto = `${comuna}, ${region} (CP: ${codigoPostal})`;
       const clienteNombreTexto = `${nombre.trim()} ${apellido.trim()}`.trim();
+      const telefonoCompleto = `+56${telefono}`;
 
       // Registramos el pedido completo en el microservicio de pedidos (puerto 8083).
       // Si es tarjeta de prueba se aprueba inmediatamente (pagoInmediato: true -> PAGADO);
@@ -223,7 +388,7 @@ const CheckoutPage = () => {
         metodoPago: metodoPagoEtiqueta,
         clienteNombre: clienteNombreTexto,
         clienteEmail: correo.trim(),
-        clienteTelefono: telefono.trim(),
+        clienteTelefono: telefonoCompleto,
         direccion: dirFormateada,
         comunaRegion: comunaRegionTexto,
         items: items.map((item) => ({
@@ -239,7 +404,7 @@ const CheckoutPage = () => {
       guardarDespachoPedido(nuevoPedido.id, {
         clienteNombre: clienteNombreTexto,
         clienteEmail: correo.trim(),
-        clienteTelefono: telefono.trim(),
+        clienteTelefono: telefonoCompleto,
         direccion: dirFormateada,
         comunaRegion: comunaRegionTexto,
         metodoPago: metodoPagoEtiqueta,
@@ -270,14 +435,14 @@ const CheckoutPage = () => {
         }
       }
       if (axios.isAxiosError(err) && err.response?.status === 409) {
-        setError(
+        mostrarError(
           extraerMensajeError(
             err,
             'No hay suficiente stock disponible o un producto fue retirado del catálogo.'
           )
         );
       } else {
-        setError(
+        mostrarError(
           extraerMensajeError(
             err,
             'No se pudo completar la compra. Revisa el stock disponible y que los microservicios estén activos.'
@@ -404,23 +569,41 @@ const CheckoutPage = () => {
                   </div>
 
                   <div className="col-md-6">
-                    <label className="form-label fw-medium">Teléfono</label>
-                    <input
-                      type="tel"
-                      className="form-control"
-                      placeholder="+56912345678"
-                      value={telefono}
-                      onChange={(e) => setTelefono(e.target.value)}
-                      required
-                    />
+                    <label htmlFor="checkoutTelefono" className="form-label fw-medium">
+                      Teléfono
+                    </label>
+                    <div className="input-group">
+                      <span className="input-group-text fw-semibold">+56</span>
+                      <input
+                        id="checkoutTelefono"
+                        type="tel"
+                        inputMode="numeric"
+                        className="form-control"
+                        placeholder="912345678"
+                        maxLength={9}
+                        value={telefono}
+                        onChange={(e) =>
+                          setTelefono(
+                            e.target.value.replace(/\D/g, '').slice(0, 9)
+                          )
+                        }
+                        required
+                      />
+                    </div>
+                    <small className="text-muted">
+                      Ingresa los 9 dígitos después del +56 ({telefono.length}/9).
+                    </small>
                   </div>
 
-                  <div className="col-12">
-                    <label className="form-label fw-medium">Región</label>
+                  <div className="col-md-6">
+                    <label htmlFor="checkoutRegion" className="form-label fw-medium">
+                      Región
+                    </label>
                     <select
+                      id="checkoutRegion"
                       className="form-select"
                       value={region}
-                      onChange={(e) => setRegion(e.target.value)}
+                      onChange={(e) => handleCambiarRegion(e.target.value)}
                       required
                     >
                       <option value="">Selecciona una región</option>
@@ -433,29 +616,28 @@ const CheckoutPage = () => {
                   </div>
 
                   <div className="col-md-6">
-                    <label className="form-label fw-medium">
-                      Ciudad o localidad
+                    <label htmlFor="checkoutComuna" className="form-label fw-medium">
+                      Ciudad o Comuna
                     </label>
-                    <input
-                      type="text"
-                      className="form-control"
-                      placeholder="Ej.: Concepción"
-                      value={ciudad}
-                      onChange={(e) => setCiudad(e.target.value)}
-                      required
-                    />
-                  </div>
-
-                  <div className="col-md-6">
-                    <label className="form-label fw-medium">Comuna</label>
-                    <input
-                      type="text"
-                      className="form-control"
-                      placeholder="Escribe tu comuna"
+                    <select
+                      id="checkoutComuna"
+                      className="form-select"
                       value={comuna}
                       onChange={(e) => setComuna(e.target.value)}
+                      disabled={!region}
                       required
-                    />
+                    >
+                      <option value="">
+                        {region
+                          ? 'Selecciona tu ciudad o comuna'
+                          : 'Primero selecciona una región'}
+                      </option>
+                      {comunasDisponibles.map((item) => (
+                        <option key={item} value={item}>
+                          {item}
+                        </option>
+                      ))}
+                    </select>
                   </div>
 
                   <div className="col-md-8">
@@ -559,12 +741,29 @@ const CheckoutPage = () => {
 
                 {metodoPago === 'tarjeta' && (
                   <div className="p-3 bg-light rounded mb-3 border">
+                    <div className="d-flex justify-content-between align-items-center mb-2">
+                      <span className="small text-muted fw-semibold">
+                        Datos de tarjeta de demostración
+                      </span>
+                      <button
+                        type="button"
+                        className="btn btn-outline-dark btn-sm rounded-pill"
+                        onClick={rellenarTarjetaDemo}
+                      >
+                        <i className="bi bi-magic me-1"></i>
+                        Usar tarjeta demo
+                      </button>
+                    </div>
                     <div className="row g-3">
                       <div className="col-12">
-                        <label className="form-label fw-medium">
+                        <label
+                          htmlFor="checkoutTarjeta"
+                          className="form-label fw-medium"
+                        >
                           Número de tarjeta de prueba
                         </label>
                         <input
+                          id="checkoutTarjeta"
                           type="text"
                           className="form-control"
                           placeholder="4242 4242 4242 4242"
@@ -576,10 +775,14 @@ const CheckoutPage = () => {
                       </div>
 
                       <div className="col-md-6">
-                        <label className="form-label fw-medium">
+                        <label
+                          htmlFor="checkoutExpiracion"
+                          className="form-label fw-medium"
+                        >
                           Vencimiento
                         </label>
                         <input
+                          id="checkoutExpiracion"
                           type="text"
                           className="form-control"
                           placeholder="MM/AA"
@@ -591,10 +794,14 @@ const CheckoutPage = () => {
                       </div>
 
                       <div className="col-md-6">
-                        <label className="form-label fw-medium">
+                        <label
+                          htmlFor="checkoutCvv"
+                          className="form-label fw-medium"
+                        >
                           CVV de prueba
                         </label>
                         <input
+                          id="checkoutCvv"
                           type="password"
                           className="form-control"
                           placeholder="123"
@@ -675,9 +882,14 @@ const CheckoutPage = () => {
         </div>
 
         <div className="col-lg-4">
-          <div className="card border-0 shadow-sm">
+          <div className="card border-0 shadow-sm sticky-lg-top" style={{ top: '90px' }}>
             <div className="card-body p-4">
-              <h2 className="h4 card-title fw-bold mb-3">Resumen de compra</h2>
+              <div className="d-flex justify-content-between align-items-center mb-3">
+                <h2 className="h4 card-title fw-bold mb-0">Resumen de compra</h2>
+                <span className="badge bg-dark text-gold rounded-pill">
+                  {totalPrendas} {totalPrendas === 1 ? 'prenda' : 'prendas'}
+                </span>
+              </div>
 
               {items.length === 0 ? (
                 <p className="text-muted small">

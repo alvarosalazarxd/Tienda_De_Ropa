@@ -150,6 +150,7 @@ const Navbar = () => {
                   role="button"
                   data-bs-toggle="dropdown"
                   aria-expanded="false"
+                  onClick={(e) => e.preventDefault()}
                 >
                   <i className="bi bi-person-circle me-1"></i>
                   {usuarioActivo.nombre}

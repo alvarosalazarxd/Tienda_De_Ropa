@@ -24,6 +24,11 @@ const App = () => {
   // En el panel admin ocultamos el navbar y footer publicos igual que en el proyecto original
   const esRutaAdmin = location.pathname.startsWith('/admin');
 
+  // Al cambiar de ruta en la SPA, volvemos al inicio superior de la pantalla
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [location.pathname]);
+
   // Revalidación silenciosa del JWT al recargar la aplicación (persistencia segura de sesión)
   useEffect(() => {
     const token = obtenerAuthToken();
