@@ -1,3 +1,34 @@
+Participantes
+1.Alvaro Salazar
+2.Martin Ortiz
+3.Nicolas Ruiz
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 # Tienda de Ropa — Moda & Estilo (Full Stack II · DSY1104)
 
 Aplicación web e-commerce Full Stack compuesta por un **frontend en React + TypeScript + Vite**, un **API Gateway en Spring Cloud Gateway MVC** con **autenticación y autorización JWT (HS256 + BCrypt)** y **4 microservicios independientes en Spring Boot 4 + MySQL**.
