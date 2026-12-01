@@ -968,3 +968,15 @@ body {
   color: #adb5bd;
   background-color: #f8f9fa;
 }
+
+/* Ocultar flechas nativas de inputs numericos (ya contamos con botones - y +) */
+input[type='number']::-webkit-outer-spin-button,
+input[type='number']::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type='number'] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
